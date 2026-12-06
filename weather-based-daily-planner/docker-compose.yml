@@ -1,0 +1,31 @@
+
+services:
+  weather-service:
+    build: ./services/weather-service
+    ports:
+      - "5001:5000"
+
+  user-preference-service:
+    build: ./services/user-preference-service
+    ports:
+      - "5004:5000"
+
+  planner-service:
+    build: ./services/planner-service
+    ports:
+      - "5002:5000"
+    environment:
+      WEATHER_SERVICE_URL: http://weather-service:5000
+      USER_SERVICE_URL: http://user-preference-service:5000
+    depends_on:
+      - weather-service
+      - user-preference-service
+
+  api-gateway:
+    build: ./gateway
+    ports:
+      - "5003:5000"
+    depends_on:
+      - weather-service
+      - user-preference-service
+      - planner-service
